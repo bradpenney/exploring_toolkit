@@ -9,6 +9,29 @@ sites already render: the brand CSS layer, the 3D figure kit (`style3d.py`), the
 transit maps, the schemdraw style, and the shared editorial standards that each
 site's CLAUDE.md will import.
 
+## Using it from a site
+
+A site pins a release tag in an optional `anki` group, so every machine and CI
+get the same version from GitHub:
+
+```toml
+[tool.poetry.group.anki]
+optional = true
+
+[tool.poetry.group.anki.dependencies]
+exploring-toolkit = { git = "https://github.com/bradpenney/exploring_toolkit.git", tag = "v0.1.0" }
+```
+
+Then, from the site's directory: `poetry install --with anki` and
+`poetry run exploring-toolkit anki build .`. The site's CI runs
+`poetry run exploring-toolkit anki check .` before deploying.
+
+**Releasing a change:** commit here, tag the next version (`git tag -s v0.1.1`),
+push the tag, then bump `tag` in each site's `pyproject.toml` and run
+`poetry lock`. While developing, try an unreleased change in one site with
+`poetry run pip install -e ../exploring_toolkit`, and reinstall the pinned
+version (`poetry install --with anki`) before committing the site.
+
 ## Flashcards
 
 Every article can carry its own small Anki deck. A reader adds an article's cards
@@ -35,11 +58,11 @@ def cards():
 ```
 
 ```bash
-poetry install
-poetry run exploring-toolkit anki selftest
-poetry run exploring-toolkit anki build ../exploring_electronics --dry-run
-poetry run exploring-toolkit anki build ../exploring_electronics
-poetry run exploring-toolkit anki status ../exploring_electronics   # read-only
+poetry run exploring-toolkit anki build . --dry-run   # from the site
+poetry run exploring-toolkit anki build .
+poetry run exploring-toolkit anki status .            # read-only
+poetry run exploring-toolkit anki check .             # read-only; what CI runs
+poetry run exploring-toolkit anki selftest            # from this repo
 ```
 
 For each published article the build writes `docs/downloads/<slug>.apkg` and a
