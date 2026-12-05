@@ -1,0 +1,25 @@
+"""exploring-toolkit: one command for the shared exploring_* tools.
+
+    exploring-toolkit anki build <site> [--dry-run]
+    exploring-toolkit anki status <site>
+    exploring-toolkit anki selftest
+"""
+
+import sys
+
+TOOLS = {"anki": "exploring_toolkit.anki.build"}
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if not argv or argv[0] in ("-h", "--help") or argv[0] not in TOOLS:
+        print(__doc__.strip())
+        print(f"\ntools: {', '.join(TOOLS)}")
+        return 0 if argv and argv[0] in ("-h", "--help") else 2
+    import importlib
+
+    return importlib.import_module(TOOLS[argv[0]]).main(argv[1:])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

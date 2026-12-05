@@ -1,0 +1,7 @@
+# Fixture for `exploring-toolkit anki selftest`. Not a real site.
+name = "Exploring Fixtures"
+url = "https://fixture.example"
+model_id = 1765000000
+guid_namespace = "exploring-fixture"
+tag_prefix = "ExploringFixture"
+topics = ["Basics"]

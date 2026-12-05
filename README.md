@@ -1,0 +1,71 @@
+# exploring_toolkit
+
+Shared tooling for the exploring_* sites. One repo, one version: a site pins a
+release tag, so "toolkit v0.1.0" means the same tools everywhere.
+
+Today it holds the **flashcard builder** (`exploring_toolkit/anki`). The plan is
+to move the other shared pieces in one at a time, each checked against what the
+sites already render: the brand CSS layer, the 3D figure kit (`style3d.py`), the
+transit maps, the schemdraw style, and the shared editorial standards that each
+site's CLAUDE.md will import.
+
+## Flashcards
+
+Every article can carry its own small Anki deck. A reader adds an article's cards
+when they finish it, so their deck grows article by article. There is
+deliberately **no all-in-one deck** (Brad, 2026-12-05). Exam-bank decks, such as
+radio's ISED question bank, are a different job and are built separately.
+
+A site opts in with `anki/site.toml` and one card source per article in
+`anki/articles/<slug>.py`:
+
+```python
+from exploring_toolkit.anki import Article, Card, close, si, variants
+
+ARTICLE = Article(slug="ohms_law", title="Ohm's Law and Power",
+                  topic="Circuit Foundations", summary="...", status="published")
+
+def make_current(rng):          # answer first, exact numbers, checked a second way
+    ...
+    return front, back
+
+def cards():
+    yield Card("law", "What does Ohm's Law say?", "V = I × R ...")
+    yield from variants("find-current", 1, make_current)
+```
+
+```bash
+poetry install
+poetry run exploring-toolkit anki selftest
+poetry run exploring-toolkit anki build ../exploring_electronics --dry-run
+poetry run exploring-toolkit anki build ../exploring_electronics
+poetry run exploring-toolkit anki status ../exploring_electronics   # read-only
+```
+
+For each published article the build writes `docs/downloads/<slug>.apkg` and a
+page block, `snippets/anki/<slug>.md`. The article includes the block with one
+line after its Quick Recap:
+
+```markdown
+--8<-- "snippets/anki/<slug>.md"
+```
+
+Drafts build into `anki/out/` (gitignored) and get no block.
+
+### Rules
+
+- **Cards meet the article's bar** and change in the same edit as the article.
+- **Every problem answer is computed**, answer first, in exact numbers
+  (`fractions.Fraction`), and checked a second way inside its maker.
+- **Identity is frozen once a deck ships.** Never change a site's `model_id`,
+  `guid_namespace` or `item_label`, a topic name, a published article's `slug`
+  or `title`, or a card's `key`. Any of these makes re-imports duplicate cards
+  or lose a learner's review history.
+- **As few cards as the article's ideas need, usually 10 to 15** (Brad,
+  2026-12-05); never more than 20 (`max_cards` in `site.toml`, enforced). One
+  concept card per idea worth keeping for months, one problem card per
+  calculation the article teaches. Fixed problem cards get memorised, so
+  extra copies mostly add reviews.
+- **Only raise** a `variants(..., n, ...)` count; never lower it.
+- A new site gets a new `model_id` and `guid_namespace`, never a copy of another
+  site's.

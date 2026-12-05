@@ -1,0 +1,23 @@
+[tool.poetry]
+name = "exploring-toolkit"
+version = "0.1.0"
+description = "Shared tooling for the exploring_* sites: per-article Anki decks (more tools move in over time)."
+authors = ["Brad Penney"]
+readme = "README.md"
+packages = [{ include = "exploring_toolkit" }]
+
+[tool.poetry.dependencies]
+python = ">=3.11"
+genanki = "^0.13.1"
+# Card sources may verify generated answers with sympy (exploring_math does).
+sympy = "^1.13"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0"
+
+[tool.poetry.scripts]
+exploring-toolkit = "exploring_toolkit.cli:main"
+
+[build-system]
+requires = ["poetry-core>=2.0"]
+build-backend = "poetry.core.masonry.api"
