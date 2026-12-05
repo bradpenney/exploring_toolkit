@@ -50,3 +50,24 @@ def test_published_vs_draft_outputs(tmp_path):
     site, b = built()
     out = outputs_for(site, b, tmp_path / "d", tmp_path / "o", tmp_path / "s")
     assert [(k, p.parent.name) for k, p, *_ in out] == [("apkg", "d"), ("block", "s")]
+
+
+def test_check_catches_stale_outputs(tmp_path):
+    import shutil
+
+    from exploring_toolkit.anki.build import problems_for, write
+
+    root = tmp_path / "site"
+    shutil.copytree(FIXTURE, root)
+    page = root / "docs" / "sample.md"
+    page.write_text('# Sample\n\n--8<-- "snippets/anki/sample.md"\n')
+    site = load_site(root)
+    write(site, outputs_for(site, plan(site, load_sources(site))))
+    assert problems_for(site) == []
+
+    block = root / "snippets" / "anki" / "sample.md"
+    block.write_text(block.read_text() + "edited by hand\n")
+    page.write_text("# Sample\n")
+    found = problems_for(site)
+    assert any("out of date" in f for f in found)
+    assert any("doesn't include" in f for f in found)

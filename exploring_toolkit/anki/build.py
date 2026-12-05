@@ -298,6 +298,69 @@ def cmd_status(args):
     print(f"\n{have} of {len(rows)} pages have a published deck")
 
 
+def apkg_contents(path):
+    """(deck names, sorted [(guid, fields, tags)]) read from a built .apkg.
+
+    An .apkg differs byte for byte on every build (it holds timestamps), so CI
+    compares what's inside it instead.
+    """
+    import json
+    import sqlite3
+    import zipfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        with zipfile.ZipFile(path) as z:
+            z.extract("collection.anki2", tmp)
+        con = sqlite3.connect(Path(tmp) / "collection.anki2")
+        try:
+            decks = json.loads(con.execute("select decks from col").fetchone()[0])
+            names = sorted(d["name"] for d in decks.values() if d["name"] != "Default")
+            notes = sorted(
+                (g, tuple(f.split("\x1f")), tuple(sorted(t.split())))
+                for g, f, t in con.execute("select guid, flds, tags from notes")
+            )
+        finally:
+            con.close()
+    return names, notes
+
+
+def problems_for(site):
+    """Every way the committed decks, blocks, and pages disagree with the card sources."""
+    found = []
+    built = plan(site, load_sources(site))
+    for kind, path, article, payload in outputs_for(site, built):
+        rel = path.relative_to(site.root)
+        if article.status != "published":
+            continue
+        if not path.exists():
+            found.append(f"{rel}: missing; run the build")
+        elif kind == "block":
+            if path.read_text() != block_for(site, article, payload):
+                found.append(f"{rel}: out of date; run the build")
+        else:
+            want = ([site.deck_name(article)],
+                    sorted((n.guid, tuple(n.fields), tuple(sorted(n.tags))) for n in payload))
+            if apkg_contents(path) != want:
+                found.append(f"{rel}: cards differ from the card source; run the build")
+        if kind == "block":
+            page = find_page(site, article.slug)
+            if f'--8<-- "{site.snippet_dir}/{article.slug}.md"' not in page.read_text():
+                found.append(f"{page.relative_to(site.root)}: doesn't include its flashcards block")
+    return found
+
+
+def cmd_check(args):
+    site = load_site(args.site)
+    found = problems_for(site)
+    for line in found:
+        print(f"FAIL {line}")
+    if found:
+        return 1
+    n = len(load_sources(site))
+    print(f"check OK: {n} card source{' matches' if n == 1 else 's match'} the committed decks and blocks")
+    return 0
+
+
 FIXTURE = Path(__file__).resolve().parent / "fixture_site"
 
 
@@ -336,10 +399,13 @@ def main(argv=None):
     s = sub.add_parser("status", help="report which pages have decks and include their blocks (read-only)")
     s.add_argument("site")
     s.set_defaults(func=cmd_status)
+    c = sub.add_parser("check", help="fail if committed decks or blocks don't match the card sources (read-only; for CI)")
+    c.add_argument("site")
+    c.set_defaults(func=cmd_check)
     t = sub.add_parser("selftest", help="check determinism on the bundled fixture site (writes only to a temp dir)")
     t.set_defaults(func=cmd_selftest)
     args = parser.parse_args(argv)
-    args.func(args)
+    return args.func(args) or 0
 
 
 if __name__ == "__main__":

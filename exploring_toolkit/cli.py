@@ -2,6 +2,7 @@
 
     exploring-toolkit anki build <site> [--dry-run]
     exploring-toolkit anki status <site>
+    exploring-toolkit anki check <site>
     exploring-toolkit anki selftest
 """
 
