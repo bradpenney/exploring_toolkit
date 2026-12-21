@@ -3,7 +3,7 @@
 Shared tooling for the exploring_* sites. One repo, one version: a site pins a
 release tag, so "toolkit v0.1.0" means the same tools everywhere.
 
-Today it holds the **flashcard builder** (`exploring_toolkit/anki`) and the **network registry** (`exploring_toolkit/network`). The plan is
+Today it holds the **flashcard builder** (`exploring_toolkit/anki`) the **network registry** (`exploring_toolkit/network`) and the **cross-site link check** (`exploring_toolkit/links`). The plan is
 to move the other shared pieces in one at a time, each checked against what the
 sites already render: the brand CSS layer, the 3D figure kit (`style3d.py`), the
 transit maps, the schemdraw style, and the shared editorial standards that each
@@ -66,6 +66,23 @@ its heading and any prose of its own, and includes the list with one line:
 
 The snippet is committed, so a site's build never needs the toolkit or another
 site to be reachable. After a registry change, regenerate every site.
+
+## Checking links between sites
+
+`mkdocs build --strict` checks links inside one site. Links from one site to
+another are checked by `links check`, run on the built output before deploying:
+
+```bash
+poetry run mkdocs build --strict
+poetry run exploring-toolkit links check site
+```
+
+It fetches every page the site links to on another `*.bradpenney.io` site and
+fails on a 404, a 410, or a `#fragment` the target page doesn't have. Links to
+the site's own host are skipped, since its new pages aren't live until the
+deploy. A timeout or server error that survives two retries is reported as a
+warning and doesn't fail the build, so one site's outage can't block another
+site's deploy.
 
 ## Flashcards
 

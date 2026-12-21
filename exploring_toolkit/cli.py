@@ -7,11 +7,13 @@
     exploring-toolkit network build <site> [--dry-run]
     exploring-toolkit network check <site>
     exploring-toolkit network list
+    exploring-toolkit links check <built-site-dir>
 """
 
 import sys
 
-TOOLS = {"anki": "exploring_toolkit.anki.build", "network": "exploring_toolkit.network.build"}
+TOOLS = {"anki": "exploring_toolkit.anki.build", "network": "exploring_toolkit.network.build",
+         "links": "exploring_toolkit.links.check"}
 
 
 def main(argv=None):
