@@ -1,7 +1,7 @@
 [tool.poetry]
 name = "exploring-toolkit"
-version = "0.1.0"
-description = "Shared tooling for the exploring_* sites: per-article Anki decks (more tools move in over time)."
+version = "0.2.0"
+description = "Shared tooling for the exploring_* sites: per-article Anki decks and the network registry."
 authors = ["Brad Penney"]
 readme = "README.md"
 packages = [{ include = "exploring_toolkit" }]

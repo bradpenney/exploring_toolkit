@@ -1,0 +1,93 @@
+# The bradpenney.io network: every public exploring_* site, in reading order
+# within each track. This is the one central list; each site's "Part of the
+# BradPenney.io Network" section is generated from it (exploring-toolkit
+# network build). A site joins the network here, on the day it goes live.
+#
+# track: platform | maker (Brad, 2026-12-21). A site's section lists its own
+# track in full, then one "Also on the network" line for the other track.
+# blurb: what the site covers, used where a site gives no reason of its own
+# for linking a sibling (see network.toml in each site).
+
+[[site]]
+id = "linux"
+name = "Exploring Linux"
+url = "https://linux.bradpenney.io"
+track = "platform"
+blurb = "Linux for developers and platform engineers, from first login to the kernel features containers are built on"
+
+[[site]]
+id = "containers"
+name = "Exploring Containers"
+url = "https://containers.bradpenney.io"
+track = "platform"
+blurb = "what a container is, and how to build, run and ship one"
+
+[[site]]
+id = "kubernetes"
+name = "Exploring Kubernetes"
+url = "https://k8s.bradpenney.io"
+track = "platform"
+blurb = "Kubernetes from a first deployment to running workloads on a shared cluster"
+
+[[site]]
+id = "networking"
+name = "Exploring Networking"
+url = "https://networking.bradpenney.io"
+track = "platform"
+blurb = "DNS, TLS, load balancers and HTTP, the network under every service"
+
+[[site]]
+id = "gitops"
+name = "Exploring GitOps"
+url = "https://gitops.bradpenney.io"
+track = "platform"
+blurb = "how a change in Git reaches a running cluster, with Flux"
+
+[[site]]
+id = "python"
+name = "Exploring Python"
+url = "https://python.bradpenney.io"
+track = "platform"
+blurb = "Python for platform engineers, one real task at a time"
+
+[[site]]
+id = "cs"
+name = "Exploring Computer Science"
+url = "https://cs.bradpenney.io"
+track = "platform"
+blurb = "the theory under everyday engineering, from Big-O to how a CPU runs your code"
+
+[[site]]
+id = "c"
+name = "Exploring C"
+url = "https://c.bradpenney.io"
+track = "platform"
+blurb = "modern C from first principles, from the compiler to pointers and memory"
+
+[[site]]
+id = "tools"
+name = "Exploring Dev Tools"
+url = "https://tools.bradpenney.io"
+track = "platform"
+blurb = "Git, Vim, tmux, SSH, jq and the rest of the terminal toolkit"
+
+[[site]]
+id = "electronics"
+name = "Exploring Electronics"
+url = "https://electronics.bradpenney.io"
+track = "maker"
+blurb = "circuits and components from first principles, through to Arduino projects"
+
+[[site]]
+id = "radio"
+name = "Exploring Radio"
+url = "https://radio.bradpenney.io"
+track = "maker"
+blurb = "amateur radio in Canada, from the physics to the Basic Qualification and on the air"
+
+[[site]]
+id = "cnc"
+name = "Exploring CNC"
+url = "https://cnc.bradpenney.io"
+track = "maker"
+blurb = "hobby CNC machining, from machine coordinates to the G-code that drives them"

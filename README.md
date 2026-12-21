@@ -3,7 +3,7 @@
 Shared tooling for the exploring_* sites. One repo, one version: a site pins a
 release tag, so "toolkit v0.1.0" means the same tools everywhere.
 
-Today it holds the **flashcard builder** (`exploring_toolkit/anki`). The plan is
+Today it holds the **flashcard builder** (`exploring_toolkit/anki`) and the **network registry** (`exploring_toolkit/network`). The plan is
 to move the other shared pieces in one at a time, each checked against what the
 sites already render: the brand CSS layer, the 3D figure kit (`style3d.py`), the
 transit maps, the schemdraw style, and the shared editorial standards that each
@@ -31,6 +31,41 @@ push the tag, then bump `tag` in each site's `pyproject.toml` and run
 `poetry lock`. While developing, try an unreleased change in one site with
 `poetry run pip install -e ../exploring_toolkit`, and reinstall the pinned
 version (`poetry install --with anki`) before committing the site.
+
+## The network section
+
+`exploring_toolkit/network/sites.toml` is the one list of live exploring_* sites,
+each with a `track`: `platform` or `maker` (Brad, 2026-12-21). Every site's
+"Part of the BradPenney.io Network" section is generated from it, so a new site
+appears everywhere by adding one entry here and regenerating.
+
+A site names itself in `network.toml`, and may say why it links each sibling on
+its own track (siblings without a reason get the registry's blurb):
+
+```toml
+id = "linux"
+
+[reasons]
+containers = "namespaces and cgroups one layer up, packaged as a container"
+```
+
+```bash
+poetry run exploring-toolkit network build <site> --dry-run   # print, write nothing
+poetry run exploring-toolkit network build <site>             # writes snippets/network.md
+poetry run exploring-toolkit network check <site>             # read-only; exit 1 if stale
+poetry run exploring-toolkit network list
+```
+
+The section lists every other site on the reader's track, in registry order,
+then one "Also on the network" line naming the other track. The home page keeps
+its heading and any prose of its own, and includes the list with one line:
+
+```markdown
+--8<-- "snippets/network.md"
+```
+
+The snippet is committed, so a site's build never needs the toolkit or another
+site to be reachable. After a registry change, regenerate every site.
 
 ## Flashcards
 

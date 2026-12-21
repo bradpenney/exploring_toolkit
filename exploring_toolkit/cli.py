@@ -4,11 +4,14 @@
     exploring-toolkit anki status <site>
     exploring-toolkit anki check <site>
     exploring-toolkit anki selftest
+    exploring-toolkit network build <site> [--dry-run]
+    exploring-toolkit network check <site>
+    exploring-toolkit network list
 """
 
 import sys
 
-TOOLS = {"anki": "exploring_toolkit.anki.build"}
+TOOLS = {"anki": "exploring_toolkit.anki.build", "network": "exploring_toolkit.network.build"}
 
 
 def main(argv=None):
