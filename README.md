@@ -3,11 +3,10 @@
 Shared tooling for the exploring_* sites. One repo, one version: a site pins a
 release tag, so "toolkit v0.1.0" means the same tools everywhere.
 
-Today it holds the **flashcard builder** (`exploring_toolkit/anki`) the **network registry** (`exploring_toolkit/network`) and the **cross-site link check** (`exploring_toolkit/links`). The plan is
+Today it holds the **flashcard builder** (`exploring_toolkit/anki`), the **network registry** (`exploring_toolkit/network`), the **cross-site link check** (`exploring_toolkit/links`) and the **brand layer** (`exploring_toolkit/brand`). The plan is
 to move the other shared pieces in one at a time, each checked against what the
-sites already render: the brand CSS layer, the 3D figure kit (`style3d.py`), the
-transit maps, the schemdraw style, and the shared editorial standards that each
-site's CLAUDE.md will import.
+sites already render: the 3D figure kit (`style3d.py`, with `relight.py` for the
+maker track), the transit maps and the schemdraw style.
 
 ## Using it from a site
 
@@ -66,6 +65,26 @@ its heading and any prose of its own, and includes the list with one line:
 
 The snippet is committed, so a site's build never needs the toolkit or another
 site to be reachable. After a registry change, regenerate every site.
+
+## The brand layer
+
+Every site's `docs/stylesheets/extra.css` opens with the same brand layer, then a
+`SITE-SPECIFIC FUNCTIONAL CSS` marker and the site's own rules. The layer lives
+here as `exploring_toolkit/brand/brand.css`; `build` rewrites everything above the
+marker and never touches what is below it:
+
+```bash
+poetry run exploring-toolkit brand build <site> --dry-run   # report, write nothing
+poetry run exploring-toolkit brand build <site>             # rewrites the layer
+poetry run exploring-toolkit brand check <site>             # read-only; exit 1 if stale
+```
+
+The layer styles both tracks, keyed by Material's colour scheme: platform sites
+are dark (`scheme: slate`), maker sites light on warm paper (`scheme: default`,
+`primary: custom`, `accent: custom`). `check` also reads the site's track from the
+registry and fails if `mkdocs.yaml` uses the other track's scheme. Change the look
+by editing `brand.css`, releasing, and running `build` on every site: three
+hand-kept copies of the layer had drifted apart before this existed.
 
 ## Checking links between sites
 
